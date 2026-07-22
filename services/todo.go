@@ -14,8 +14,8 @@ func CreateTodo(c fiber.Ctx) error  {
 		
 		t := new(types.TodoCreateDTO)
 		
-		if err := c.Bind().Body(t) ; err != nil{
-			return err
+		if res := c.Bind().Body(t) ; res != nil{
+			return res
 		}
 
 		newTodo := dal.Todo{
@@ -38,9 +38,9 @@ func GetTodos(c fiber.Ctx) error  {
 	
 	todos := []types.TodoResponse{}
 	
-	err := dal.GetTodos(&todos)
-	if err.Error != nil{
-		return err.Error
+	res := dal.GetTodos(&todos)
+	if res.Error != nil{
+		return res.Error
 	}
 	return c.JSON(todos)
 }
@@ -51,10 +51,10 @@ func GetTodo(c fiber.Ctx) error  {
 
 	d := types.TodoResponse{}
 
-	err := dal.GetTodoByID(&d,todoID)
+	res := dal.GetTodoByID(&d,todoID)
 
-	if err.Error != nil{
-		if errors.Is(err.Error , gorm.ErrRecordNotFound){
+	if res.Error != nil{
+		if errors.Is(res.Error , gorm.ErrRecordNotFound){
 			return c.Status(404).JSON(fiber.Map{
 				"message" : "Todo not found",
 			})
