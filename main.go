@@ -3,6 +3,7 @@ package main
 import (
 	"fiber_rest/dal"
 	"fiber_rest/database"
+	"fiber_rest/services"
 
 	"github.com/gofiber/fiber/v3"
 )
@@ -21,33 +22,10 @@ func main()  {
 		})
 	})
 
-	type TodoCreate struct{
-		Title string
-	}
 
-	app.Post("/todos",func (c fiber.Ctx) error  {
-		
-		t := new(TodoCreate)
-		
-		if err := c.Bind().Body(t) ; err != nil{
-			return err
-		}
 
-		newTodo := dal.Todo{
-			Title: t.Title,
-		}
-
-		res := database.DB.Create(&newTodo)
-
-		if res.Error != nil{
-			return res.Error
-		}
-
-		return c.JSON(fiber.Map{
-			"message":"Todo Created Successfully",
-		})
-
-	})
+	app.Post("/todos",services.CreateTodo)
+	app.Get("/todos",services.GetTodos)
 
 	app.Listen("localhost:3000")
-}
+}	
